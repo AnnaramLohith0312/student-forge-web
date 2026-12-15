@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sf-primary-ink: #151515;
+  --sf-charcoal: #202020;
+  --sf-warm-paper: #F5F2EC;
+  --sf-pure-white: #FFFFFF;
+  --sf-forge-orange: #E87535;
+  --sf-violet: #6554C0;
+  --sf-steel-blue: #426B9A;
+  --sf-muted-text: #77736D;
+  --sf-muted-on-dark: #A8A39B;
+  --sf-hairline-border: #DDD8D0;
+  --sf-dark-border: #2E2E2E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
