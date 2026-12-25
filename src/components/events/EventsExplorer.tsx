@@ -66,14 +66,14 @@ export function EventsExplorer() {
       {/* =====================================================================
            SECTION 3: INTERACTIVE PROGRAMME TRACKS SWITCHER (#151515)
            ===================================================================== */}
-      <section className="w-full bg-primary-ink text-pure-white border-b border-dark-border">
+      <section className="w-full bg-warm-paper text-primary-ink border-b border-hairline-border">
         <SectionContainer className="py-16 md:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 mb-12 items-end">
             <div className="lg:col-span-7">
-              <span className="font-label text-label-sm uppercase text-forge-orange block mb-3">
+              <span className="font-label text-label-sm uppercase text-light-on-surface-variant block mb-3">
                 {EVENTS_TRACKS.eyebrow}
               </span>
-              <h2 className="font-display text-headline-lg-mobile md:text-headline-lg xl:text-display-lg tracking-tighter text-pure-white">
+              <h2 className="font-display text-headline-lg-mobile md:text-headline-lg xl:text-display-lg tracking-tighter text-primary-ink">
                 {EVENTS_TRACKS.title}
               </h2>
             </div>
@@ -97,8 +97,8 @@ export function EventsExplorer() {
                     onKeyDown={(e) => handleTrackKeyDown(e, idx)}
                     className={
                       isSelected
-                        ? 'px-5 py-3 rounded-sm bg-forge-orange text-on-forge-orange font-label text-label-lg transition-colors duration-state-change'
-                        : 'px-5 py-3 rounded-sm border border-dark-border bg-charcoal text-pure-white font-label text-label-lg transition-colors duration-state-change hover:border-forge-orange'
+                        ? 'px-5 py-3 rounded-sm border border-forge-orange bg-forge-orange text-on-forge-orange font-label text-label-lg transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink'
+                        : 'px-5 py-3 rounded-sm border border-hairline-border bg-pure-white text-primary-ink font-label text-label-lg transition-colors duration-state-change hover:border-primary-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge-orange'
                     }
                   >
                     {track.tabLabel}
@@ -109,30 +109,30 @@ export function EventsExplorer() {
           </div>
 
           {/* Active Track Panel */}
-          <div className="border border-dark-border bg-charcoal rounded-sm p-6 md:p-12">
+          <div className="border border-hairline-border bg-pure-white rounded-sm p-6 md:p-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
               <div className="lg:col-span-7 flex flex-col gap-gutter-lg">
                 <span className="inline-block self-start px-2.5 py-1 rounded-none bg-forge-orange text-on-forge-orange font-label text-label-sm uppercase">
                   {activeTrack.badge}
                 </span>
-                <h3 className="font-headline text-headline-lg-mobile md:text-headline-lg text-pure-white">
+                <h3 className="font-headline text-headline-lg-mobile md:text-headline-lg text-primary-ink">
                   {activeTrack.title}
                 </h3>
-                <p className="font-body text-body-lg text-muted-on-dark max-w-2xl text-pretty">
+                <p className="font-body text-body-lg text-light-on-surface-variant max-w-2xl text-pretty">
                   {activeTrack.description}
                 </p>
               </div>
-              <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-dark-border pt-6 lg:pt-0 lg:pl-10 flex flex-col gap-5">
-                <span className="font-label text-label-sm uppercase text-muted-on-dark">
+              <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-hairline-border pt-6 lg:pt-0 lg:pl-10 flex flex-col gap-5">
+                <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
                   SAMPLE FORMAT DETAILS
                 </span>
                 {activeTrack.details.map((detail) => (
                   <div
                     key={detail.label}
-                    className="border-t border-dark-border pt-4 flex flex-wrap justify-between gap-2"
+                    className="border-t border-hairline-border pt-4 flex flex-wrap justify-between gap-2"
                   >
-                    <span className="font-body text-body-md text-muted-on-dark">{detail.label}</span>
-                    <span className="font-label text-label-lg text-pure-white">{detail.value}</span>
+                    <span className="font-body text-body-md text-light-on-surface-variant">{detail.label}</span>
+                    <span className="font-label text-label-lg text-primary-ink">{detail.value}</span>
                   </div>
                 ))}
               </div>
@@ -146,15 +146,15 @@ export function EventsExplorer() {
            ===================================================================== */}
       <section
         id="gallery"
-        className="scroll-mt-[96px] w-full bg-charcoal text-pure-white border-b border-dark-border"
+        className="scroll-mt-[96px] w-full bg-pure-white text-primary-ink border-b border-hairline-border"
       >
         <SectionContainer className="py-16 md:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 mb-12 items-end">
             <div className="lg:col-span-6">
-              <span className="font-label text-label-sm uppercase text-forge-orange block mb-3">
+              <span className="font-label text-label-sm uppercase text-light-on-surface-variant block mb-3">
                 {EVENTS_GALLERY.eyebrow}
               </span>
-              <h2 className="font-display text-headline-lg-mobile md:text-headline-lg xl:text-display-lg tracking-tighter text-pure-white">
+              <h2 className="font-display text-headline-lg-mobile md:text-headline-lg xl:text-display-lg tracking-tighter text-primary-ink">
                 {EVENTS_GALLERY.title}
               </h2>
             </div>
@@ -173,8 +173,8 @@ export function EventsExplorer() {
                     onClick={() => setSelectedFilter(filter.key)}
                     className={
                       isSelected
-                        ? 'px-4 py-2 rounded-sm bg-forge-orange text-on-forge-orange font-label text-label-sm uppercase transition-colors duration-state-change'
-                        : 'px-4 py-2 rounded-sm border border-dark-border bg-primary-ink text-pure-white font-label text-label-sm uppercase transition-colors duration-state-change hover:border-forge-orange'
+                        ? 'px-4 py-2 rounded-sm border border-forge-orange bg-forge-orange text-on-forge-orange font-label text-label-sm uppercase transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink'
+                        : 'px-4 py-2 rounded-sm border border-hairline-border bg-warm-paper text-primary-ink font-label text-label-sm uppercase transition-colors duration-state-change hover:border-primary-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge-orange'
                     }
                   >
                     {filter.label}
@@ -194,7 +194,7 @@ export function EventsExplorer() {
                   lastTriggerRef.current = e.currentTarget;
                   setLightboxItem(item);
                 }}
-                className={`${item.spanClass} group relative overflow-hidden rounded-sm border border-dark-border bg-primary-ink text-left`}
+                className={`${item.spanClass} group relative overflow-hidden rounded-sm border border-hairline-border bg-warm-paper text-left transition-colors duration-state-change hover:border-primary-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge-orange`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -202,11 +202,11 @@ export function EventsExplorer() {
                   alt={item.alt}
                   className={`w-full ${item.heightClass} object-cover transition-transform duration-300 group-hover:scale-105`}
                 />
-                <div className="p-4 border-t border-dark-border flex items-center justify-between gap-2">
-                  <span className="font-label text-label-sm uppercase text-pure-white">
+                <div className="p-4 border-t border-hairline-border flex items-center justify-between gap-2">
+                  <span className="font-label text-label-sm uppercase text-primary-ink">
                     [VERIFIED EVENT PHOTO &amp; CAPTION]
                   </span>
-                  <span className="font-label text-label-sm uppercase text-forge-orange shrink-0">
+                  <span className="font-label text-label-sm uppercase text-light-on-surface-variant group-hover:text-primary-ink shrink-0">
                     {item.categoryLabel}
                   </span>
                 </div>
@@ -228,9 +228,9 @@ export function EventsExplorer() {
           }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-primary-ink/90 p-4 md:p-12"
         >
-          <div className="max-w-5xl w-full border border-dark-border bg-charcoal rounded-sm p-4 md:p-6 flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-4 border-b border-dark-border pb-3">
-              <span id="lightbox-caption" className="font-label text-label-sm uppercase text-pure-white">
+          <div className="max-w-5xl w-full border border-hairline-border bg-pure-white rounded-sm p-4 md:p-6 flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-4 border-b border-hairline-border pb-3">
+              <span id="lightbox-caption" className="font-label text-label-sm uppercase text-primary-ink">
                 {lightboxItem.caption}
               </span>
               <button
@@ -238,7 +238,7 @@ export function EventsExplorer() {
                 type="button"
                 id="lightbox-close"
                 onClick={closeLightbox}
-                className="px-3 py-1 rounded-sm bg-primary-ink border border-dark-border text-pure-white font-label text-label-sm hover:border-forge-orange shrink-0"
+                className="px-3 py-1 rounded-sm bg-warm-paper border border-hairline-border text-primary-ink font-label text-label-sm hover:border-primary-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge-orange shrink-0"
               >
                 Close ✕
               </button>

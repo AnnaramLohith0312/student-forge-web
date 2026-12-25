@@ -1,35 +1,322 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState, type FocusEvent } from 'react';
 import {
   HEADER_CTA,
   MOBILE_SECONDARY_TRACKS,
   PRIMARY_NAV_ITEMS,
   STUDENT_FORGE_CONFIG,
+  type NavItem,
 } from '@/config/studentForge';
+
+interface InitiativesNavGroup {
+  parent: NavItem;
+  children: readonly { label: string; href: string }[];
+}
+
+function deriveInitiativesGroup(items: readonly NavItem[]): InitiativesNavGroup | null {
+  const parents = items.filter((item) => item.href === '/#initiatives');
+  const startups = items.filter((item) => item.href === STUDENT_FORGE_CONFIG.startupForgeUrl);
+  const careers = items.filter((item) => item.href === STUDENT_FORGE_CONFIG.careersPlatformUrl);
+
+  if (parents.length !== 1 || startups.length !== 1 || careers.length !== 1) {
+    return null;
+  }
+
+  return {
+    parent: parents[0],
+    children: [
+      {
+        label: startups[0].label.replace(/\s*↗$/, ''),
+        href: '/initiatives#startups',
+      },
+      {
+        label: careers[0].label.replace(/\s*↗$/, ''),
+        href: '/initiatives#careers-platform',
+      },
+    ],
+  };
+}
+
+function isLegacyInitiativesUrl(url: URL, currentOrigin: string): boolean {
+  return url.origin === currentOrigin && url.pathname === '/' && url.hash === '#initiatives';
+}
+
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={`shrink-0 transition-transform duration-state-change ${open ? 'rotate-180' : ''}`}
+    >
+      <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+    </svg>
+  );
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
+  const desktopGroupRef = useRef<HTMLDivElement>(null);
+  const desktopChevronRef = useRef<HTMLButtonElement>(null);
+  const mobileChevronRef = useRef<HTMLButtonElement>(null);
+
+  const initiativesGroup = useMemo(() => deriveInitiativesGroup(PRIMARY_NAV_ITEMS), []);
+  const groupedChildHrefs = useMemo(() => {
+    if (!initiativesGroup) return new Set<string>();
+    return new Set<string>([
+      STUDENT_FORGE_CONFIG.startupForgeUrl,
+      STUDENT_FORGE_CONFIG.careersPlatformUrl,
+    ]);
+  }, [initiativesGroup]);
 
   useEffect(() => {
     setDrawerOpen(false);
+    setDesktopMenuOpen(false);
+    setMobileMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!drawerOpen) return;
+    if (!drawerOpen) {
+      setMobileMenuOpen(false);
+      return;
+    }
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+          mobileChevronRef.current?.focus();
+          return;
+        }
         setDrawerOpen(false);
         toggleBtnRef.current?.focus();
       }
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [drawerOpen]);
+  }, [drawerOpen, mobileMenuOpen]);
+
+  useEffect(() => {
+    if (!desktopMenuOpen) return;
+    function handleOutsidePress(e: PointerEvent) {
+      if (!desktopGroupRef.current?.contains(e.target as Node)) {
+        setDesktopMenuOpen(false);
+      }
+    }
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        const focusInside = desktopGroupRef.current?.contains(document.activeElement);
+        setDesktopMenuOpen(false);
+        if (focusInside) {
+          desktopChevronRef.current?.focus();
+        }
+      }
+    }
+    document.addEventListener('pointerdown', handleOutsidePress);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePress);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [desktopMenuOpen]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1280px)');
+    function handleBreakpointChange() {
+      setDesktopMenuOpen(false);
+      setMobileMenuOpen(false);
+    }
+    mq.addEventListener('change', handleBreakpointChange);
+    return () => mq.removeEventListener('change', handleBreakpointChange);
+  }, []);
+
+  useEffect(() => {
+    function redirectIfLegacyHash() {
+      const current = new URL(window.location.href);
+      if (isLegacyInitiativesUrl(current, window.location.origin)) {
+        router.replace(`/initiatives${current.search}`);
+      }
+    }
+
+    function handleLegacyLinkClick(e: MouseEvent) {
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest('a[href]');
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      if (anchor.hasAttribute('download')) return;
+      const anchorTarget = anchor.getAttribute('target');
+      if (anchorTarget && anchorTarget !== '_self') return;
+
+      const rawHref = anchor.getAttribute('href');
+      if (rawHref !== '#initiatives' && rawHref !== '/#initiatives') return;
+
+      const resolved = new URL(rawHref, window.location.href);
+      if (!isLegacyInitiativesUrl(resolved, window.location.origin)) return;
+
+      e.preventDefault();
+      router.push(`/initiatives${resolved.search}`);
+    }
+
+    redirectIfLegacyHash();
+    window.addEventListener('hashchange', redirectIfLegacyHash);
+    window.addEventListener('popstate', redirectIfLegacyHash);
+    document.addEventListener('click', handleLegacyLinkClick, true);
+    return () => {
+      window.removeEventListener('hashchange', redirectIfLegacyHash);
+      window.removeEventListener('popstate', redirectIfLegacyHash);
+      document.removeEventListener('click', handleLegacyLinkClick, true);
+    };
+  }, [pathname, router]);
+
+  function handleDesktopBlur(e: FocusEvent<HTMLDivElement>) {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      setDesktopMenuOpen(false);
+    }
+  }
+
+  function handleDesktopMouseLeave() {
+    if (!desktopGroupRef.current?.contains(document.activeElement)) {
+      setDesktopMenuOpen(false);
+    }
+  }
+
+  function renderDesktopInitiativesGroup(group: InitiativesNavGroup) {
+    const isActive = pathname === '/initiatives';
+    const linkClass = isActive
+      ? 'font-label text-label-lg text-pure-white border-b-2 border-forge-orange pb-1 whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge-orange'
+      : 'font-label text-label-lg text-muted-on-dark hover:text-pure-white transition-colors duration-state-change pb-1 whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge-orange';
+
+    return (
+      <div
+        key={group.parent.label}
+        ref={desktopGroupRef}
+        className="relative h-[76px] flex items-center"
+        onMouseEnter={() => setDesktopMenuOpen(true)}
+        onMouseLeave={handleDesktopMouseLeave}
+        onBlur={handleDesktopBlur}
+      >
+        <div className="inline-flex items-center gap-1">
+          <Link
+            href="/initiatives"
+            aria-current={isActive ? 'page' : undefined}
+            onClick={() => setDesktopMenuOpen(false)}
+            className={linkClass}
+          >
+            {group.parent.label}
+          </Link>
+          <button
+            ref={desktopChevronRef}
+            type="button"
+            aria-expanded={desktopMenuOpen}
+            aria-controls="sf-initiatives-menu-desktop"
+            aria-label="Toggle Our Initiatives submenu"
+            onClick={() => setDesktopMenuOpen((prev) => !prev)}
+            className={`p-1 pb-1.5 text-muted-on-dark hover:text-pure-white transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge-orange ${
+              isActive || desktopMenuOpen ? 'text-pure-white' : ''
+            }`}
+          >
+            <ChevronIcon open={desktopMenuOpen} />
+          </button>
+        </div>
+
+        {desktopMenuOpen ? (
+          <div
+            id="sf-initiatives-menu-desktop"
+            className="absolute top-full left-0 w-64 bg-warm-paper text-primary-ink border border-hairline-border border-t-2 border-t-forge-orange rounded-none z-50 divide-y divide-hairline-border"
+          >
+            {group.children.map((child) => (
+              <Link
+                key={child.href}
+                href={child.href}
+                onClick={() => setDesktopMenuOpen(false)}
+                className="block px-4 py-3 font-label text-label-lg text-primary-ink hover:bg-pure-white hover:underline decoration-forge-orange decoration-2 underline-offset-4 transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-forge-orange"
+              >
+                {child.label}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  function renderMobileInitiativesGroup(group: InitiativesNavGroup) {
+    const isActive = pathname === '/initiatives';
+    const displayLabel = group.parent.mobileLabel ?? group.parent.label;
+
+    return (
+      <div key={group.parent.label} className="border-b border-dark-border">
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            href="/initiatives"
+            aria-current={isActive ? 'page' : undefined}
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setDrawerOpen(false);
+            }}
+            className={`flex-1 py-2.5 font-label text-label-lg flex items-center justify-between gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge-orange ${
+              isActive ? 'text-pure-white' : 'text-muted-on-dark hover:text-pure-white'
+            }`}
+          >
+            <span>{displayLabel}</span>
+            {isActive ? <span className="text-forge-orange">ACTIVE</span> : null}
+          </Link>
+          <button
+            ref={mobileChevronRef}
+            type="button"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="sf-initiatives-menu-mobile"
+            aria-label="Toggle Our Initiatives links"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="min-w-[44px] min-h-[40px] flex items-center justify-center border border-dark-border text-muted-on-dark hover:text-pure-white hover:border-forge-orange transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge-orange"
+          >
+            <ChevronIcon open={mobileMenuOpen} />
+          </button>
+        </div>
+
+        {mobileMenuOpen ? (
+          <div
+            id="sf-initiatives-menu-mobile"
+            className="flex flex-col border-t border-dark-border pl-4 pb-2"
+          >
+            {group.children.map((child) => (
+              <Link
+                key={child.href}
+                href={child.href}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setDrawerOpen(false);
+                }}
+                className="py-2 font-label text-label-sm text-muted-on-dark hover:text-pure-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge-orange"
+              >
+                {child.label}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-dark-border bg-primary-ink">
@@ -48,6 +335,13 @@ export function SiteHeader() {
           className="hidden xl:flex items-center justify-center gap-3.5 2xl:gap-5 min-w-0"
         >
           {PRIMARY_NAV_ITEMS.map((item) => {
+            if (initiativesGroup && groupedChildHrefs.has(item.href)) {
+              return null;
+            }
+            if (initiativesGroup && item.href === initiativesGroup.parent.href) {
+              return renderDesktopInitiativesGroup(initiativesGroup);
+            }
+
             const isActive = item.matchPath !== undefined && pathname === item.matchPath;
             const linkClass = isActive
               ? 'font-label text-label-lg text-pure-white border-b-2 border-forge-orange pb-1 whitespace-nowrap'
@@ -107,6 +401,13 @@ export function SiteHeader() {
       >
         <nav aria-label="Mobile Navigation" className="flex flex-col border-t border-dark-border">
           {PRIMARY_NAV_ITEMS.map((item) => {
+            if (initiativesGroup && groupedChildHrefs.has(item.href)) {
+              return null;
+            }
+            if (initiativesGroup && item.href === initiativesGroup.parent.href) {
+              return renderMobileInitiativesGroup(initiativesGroup);
+            }
+
             const isActive = item.matchPath !== undefined && pathname === item.matchPath;
             const displayLabel = item.mobileLabel ?? item.label;
 

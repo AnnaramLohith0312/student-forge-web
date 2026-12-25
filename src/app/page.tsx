@@ -11,7 +11,6 @@ import {
   FUTURE_VISION_AND_CTA,
   HOME_HERO,
   IMPACT_SECTION,
-  INITIATIVES_SECTION,
   JOURNEY_MILESTONES,
   MISSION_VISION,
   SOCIAL_PROOF_AND_TEAM,
@@ -281,73 +280,6 @@ export default function HomePage() {
           </div>
 
           <JourneyStepper />
-        </SectionContainer>
-      </section>
-
-      {/* =====================================================================
-           SECTION 7: OUR INITIATIVES (id="initiatives", Warm Paper #F5F2EC)
-           ===================================================================== */}
-      <section id="initiatives" className="w-full bg-warm-paper text-primary-ink border-b border-hairline-border">
-        <SectionContainer className="py-16 md:py-24 flex flex-col gap-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-hairline-border pb-6">
-            <div className="flex flex-col gap-2">
-              <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
-                {INITIATIVES_SECTION.eyebrow}
-              </span>
-              <h2 className="font-display text-headline-lg-mobile md:text-headline-lg xl:text-display-lg tracking-tighter text-primary-ink">
-                {INITIATIVES_SECTION.title}
-              </h2>
-            </div>
-            <p className="font-body text-body-md text-light-on-surface-variant max-w-md lg:text-right">
-              {INITIATIVES_SECTION.note}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
-            {INITIATIVES_SECTION.items.map((item) => (
-              <article
-                key={item.title}
-                className="lg:col-span-4 border border-hairline-border bg-pure-white rounded-sm p-8 flex flex-col justify-between gap-6"
-              >
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
-                      {item.category}
-                    </span>
-                    <StatusBadge label={item.badge} variant={item.badgeVariant} />
-                  </div>
-                  <h3 className="font-headline text-title-lg text-primary-ink">{item.title}</h3>
-                  <p className="font-body text-body-md text-light-on-surface-variant">
-                    {item.purpose}
-                  </p>
-                </div>
-                <Link
-                  href={item.href}
-                  className="font-label text-label-lg text-primary-ink border-b border-primary-ink self-start pb-1 hover:text-forge-orange hover:border-forge-orange transition-colors duration-state-change"
-                >
-                  Learn More →
-                </Link>
-              </article>
-            ))}
-          </div>
-
-          <div className="border border-hairline-border bg-pure-white px-6 md:px-8 py-5 flex flex-wrap items-center justify-between gap-4">
-            <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
-              All Initiative Tracks:
-            </span>
-            <div className="flex flex-wrap items-center gap-4 md:gap-6 font-label text-label-lg text-primary-ink">
-              {INITIATIVES_SECTION.tracks.map((track, idx) => (
-                <span key={track} className="inline-flex items-center gap-4 md:gap-6">
-                  <span>{track}</span>
-                  {idx < INITIATIVES_SECTION.tracks.length - 1 ? (
-                    <span className="text-hairline-border" aria-hidden="true">
-                      |
-                    </span>
-                  ) : null}
-                </span>
-              ))}
-            </div>
-          </div>
         </SectionContainer>
       </section>
 
